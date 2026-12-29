@@ -285,6 +285,8 @@ function loop(ts) {
     }
   }
   draw();
+  // endGame() pudo ejecutarse en este frame (lockPiece -> spawn); no reprogramar
+  if (gameOver) return;
   animId = requestAnimationFrame(loop);
 }
 
