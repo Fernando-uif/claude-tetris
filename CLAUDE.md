@@ -15,7 +15,7 @@ Three files: `index.html` (canvas `#board` 300×600, side panel, `#overlay`), `s
 `game.js` is a single global-state script. Key points that span the file:
 
 - **State** lives in top-level `let` variables (`board`, `current`, `next`, `score`, `lines`, `level`, `paused`, `gameOver`, `dropInterval`, ...), all (re)initialized in `init()`, which the restart button also calls.
-- **Piece encoding**: `PIECES[type]` is a matrix whose non-zero cells equal the type index (1–8), which doubles as the index into `COLORS`. The board stores these same indices (0 = empty). Pieces are copied in `randomPiece()` so rotation never mutates the templates.
+- **Piece encoding**: `PIECES[type]` is a matrix whose non-zero cells equal the type index (1–12), which doubles as the index into `COLORS`. The board stores these same indices (0 = empty). Pieces are copied in `randomPiece()` so rotation never mutates the templates.
 - **Loop**: `loop(ts)` via `requestAnimationFrame` accumulates `dropAccum` and applies gravity when it exceeds `dropInterval`; `draw()` runs every frame. Pause/game-over cancel the frame (`cancelAnimationFrame(animId)`) and the overlay is reused for both (`#overlay-title` text differs).
 - **Piece lifecycle**: `lockPiece()` = `merge()` → `clearLines()` → `spawn()`. `spawn()` promotes `next`, generates a new one, and calls `endGame()` if the spawn position collides.
 - **Rotation**: `rotateCW` + `tryRotate` tries horizontal kicks `[0, -1, 1, -2, 2]`.

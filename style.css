@@ -201,7 +201,8 @@ kbd {
   background: var(--accent-hover);
 }
 
-#theme-btn {
+#theme-btn,
+#sound-btn {
   background: var(--kbd-bg);
   color: var(--text);
   border: 1px solid var(--kbd-border);
@@ -211,6 +212,140 @@ kbd {
   cursor: pointer;
 }
 
-#theme-btn:hover {
+#theme-btn:hover,
+#sound-btn:hover {
   border-color: var(--accent);
+}
+
+/* ---- Power-ups ---- */
+.power-slot {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+  min-height: 22px;
+}
+
+.power-status {
+  font-size: 12px;
+  color: var(--muted);
+  min-height: 16px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.combo-status {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  min-height: 18px;
+}
+
+/* ---- Retos ---- */
+.board-slot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.spin-mode .board-slot {
+  width: 600px; /* espacio para el tablero girado 90° */
+}
+
+#board {
+  transition: transform 0.9s ease-in-out;
+}
+
+.challenge-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.challenge-info {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#menu {
+  z-index: 2;
+  background: var(--bg);
+  backdrop-filter: none;
+}
+
+.menu-box {
+  width: 90%;
+  max-width: 460px;
+}
+
+.menu-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: var(--accent);
+}
+
+#menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.menu-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  text-align: left;
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.menu-item:hover {
+  border-color: var(--accent);
+}
+
+.menu-item strong {
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.menu-item span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.menu-item em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--text);
+}
+
+#menu-btn {
+  background: var(--kbd-bg);
+  color: var(--text);
+  border: 1px solid var(--kbd-border);
+  border-radius: 6px;
+  padding: 8px 22px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#menu-btn:hover {
+  border-color: var(--accent);
+}
+
+/* Botón de tema: esquina superior derecha de la página */
+.top-actions {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  gap: 8px;
 }
