@@ -36,7 +36,7 @@ jobs:
                - ui/ux: index.html, style.css, overlay, panel lateral
             3. Si el evento es "edited", quita con `gh issue edit --remove-label` las etiquetas de triage anteriores que ya no apliquen. Luego aplica las correctas con `gh issue edit --add-label` (siempre incluye `triaged`; añade `needs-info` si falta información para reproducir o entender el problema).
             4. Revisa el código relevante (Read/Grep/Glob) para fundamentar el diagnóstico.
-            5. Publica UN solo comentario en español que empiece con la marca oculta `<!-- issue-triage -->` y contenga estas secciones:
+            5. Publica UN solo comentario en español que empiece con la marca oculta `<!-- issue-triage -->` (primera línea, seguida de una línea en blanco) y contenga estas secciones:
                - **Resumen**
                - **Tipo**
                - **Causa probable** (con referencias `archivo:línea`)
@@ -44,5 +44,14 @@ jobs:
                - **Propuesta de solución** (indica si hace falta cambiar código)
                - **Información faltante** (solo si aplica)
                Cierra con: "Comenta `@claude` para que implemente la solución."
-               Si ya existe un comentario con la marca `<!-- issue-triage -->`, actualízalo con `gh api -X PATCH repos/${{ github.repository }}/issues/comments/<id> -f body=...` en lugar de crear otro.
+
+               FORMATO: todo el comentario debe estar en Markdown de GitHub (GFM) válido:
+               - Cada sección es un encabezado `###` (por ejemplo `### Resumen`).
+               - Usa listas con `-`, referencias de código en `backticks` (`archivo:línea`) y bloques de código con ```lang para fragmentos.
+               - No uses HTML salvo la marca oculta inicial.
+
+               Para preservar saltos de línea y backticks, pasa el cuerpo por stdin con un heredoc de comillas simples, nunca inline con `-f body="..."`:
+               - Crear: `gh issue comment ${{ github.event.issue.number }} --body-file - <<'EOF'` ... `EOF`
+               - Actualizar un comentario existente con la marca `<!-- issue-triage -->`: `gh api -X PATCH repos/${{ github.repository }}/issues/comments/<id> -F body=@-  <<'EOF'` ... `EOF`
+               en lugar de crear otro.
           claude_args: '--allowedTools "Bash(gh issue *),Bash(gh label *),Bash(gh api *),Read,Grep,Glob"'
