@@ -7,12 +7,43 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="top-actions">
+    <select id="skin-select" aria-label="Skin">
+      <option value="retro">Retro</option>
+      <option value="neon">Neon</option>
+      <option value="pastel">Pastel</option>
+      <option value="pixel">Pixel art</option>
+    </select>
+    <button id="sound-btn" type="button" aria-label="Activar o silenciar sonido">🔊 Sonido</button>
+    <button id="theme-btn" type="button" aria-label="Cambiar tema">☀ Claro</button>
+  </div>
   <div class="wrapper">
     <h1 class="title">Tetris the game</h1>
     <div class="game-container">
-      <canvas id="board" width="300" height="600"></canvas>
+      <aside class="panel panel-left">
+        <div class="panel-section controls">
+          <span class="label">CONTROLS</span>
+          <ul>
+            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+            <li><kbd>↑</kbd> rotar</li>
+            <li><kbd>↓</kbd> bajar</li>
+            <li><kbd>Space</kbd> caída</li>
+            <li><kbd>C</kbd> power-up</li>
+            <li><kbd>M</kbd> sonido</li>
+            <li><kbd>Esc</kbd> menú</li>
+            <li><kbd>P</kbd> pausa</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="board-slot"><canvas id="board" width="300" height="600"></canvas></div>
 
       <aside class="panel">
+        <div class="panel-section">
+          <span class="label">RETO</span>
+          <span class="challenge-name" id="challenge-name">Juego libre</span>
+          <span class="challenge-info" id="challenge-info">—</span>
+        </div>
         <div class="panel-section">
           <span class="label">SCORE</span>
           <span class="value" id="score">0</span>
@@ -32,20 +63,25 @@
         </div>
 
         <div class="panel-section">
-          <button id="theme-btn" type="button" aria-label="Cambiar tema">☀ Claro</button>
+          <span class="label">POWER-UP</span>
+          <span class="power-slot" id="power-slot">—</span>
+          <span class="power-status" id="power-status"></span>
         </div>
 
-        <div class="panel-section controls">
-          <span class="label">CONTROLS</span>
-          <ul>
-            <li><kbd>←</kbd><kbd>→</kbd> mover</li>
-            <li><kbd>↑</kbd> rotar</li>
-            <li><kbd>↓</kbd> bajar</li>
-            <li><kbd>Space</kbd> caída</li>
-            <li><kbd>P</kbd> pausa</li>
-          </ul>
+        <div class="panel-section">
+          <span class="label">COMBO</span>
+          <span class="combo-status" id="combo-status">—</span>
         </div>
+
+
       </aside>
+    </div>
+
+    <div id="menu" class="overlay hidden">
+      <div class="overlay-box menu-box">
+        <p class="menu-title">ELIGE MODO</p>
+        <div id="menu-list"></div>
+      </div>
     </div>
 
     <div id="overlay" class="overlay hidden">
@@ -53,6 +89,7 @@
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
         <button id="restart-btn">Reiniciar</button>
+        <button id="menu-btn" type="button">Menú</button>
       </div>
     </div>
   </div>
