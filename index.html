@@ -81,6 +81,12 @@
       <div class="overlay-box menu-box">
         <p class="menu-title">ELIGE MODO</p>
         <div id="menu-list"></div>
+        <div class="menu-records">
+          <span class="label">RECORDS</span>
+          <ol class="records-list" id="records-list"></ol>
+          <div class="records-stats" id="records-stats"></div>
+          <button class="reset-records-btn" id="reset-records-btn" type="button">Resetear records</button>
+        </div>
       </div>
     </div>
 
@@ -88,6 +94,17 @@
       <div class="overlay-box">
         <p id="overlay-title">GAME OVER</p>
         <p id="overlay-score"></p>
+        <div id="game-records" class="hidden">
+          <form id="name-form" class="name-form hidden" autocomplete="off">
+            <label for="name-input">¡Nuevo record! Tu nombre:</label>
+            <div class="name-row">
+              <input id="name-input" type="text" maxlength="12" placeholder="Jugador" />
+              <button id="save-name-btn" type="submit">Guardar</button>
+            </div>
+          </form>
+          <ol class="records-list" id="overlay-records-list"></ol>
+          <div class="records-stats" id="overlay-records-stats"></div>
+        </div>
         <button id="restart-btn">Reiniciar</button>
         <button id="menu-btn" type="button">Menú</button>
       </div>
