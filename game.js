@@ -661,13 +661,6 @@ function updateHUD() {
   comboEl.textContent = parts.join(' | ') || '—';
 }
 
-function blockColor(colorIndex, x, y) {
-  if (colorIndex === GARBAGE) return theme === 'light' ? '#607d8b' : '#78909c';
-  return colorIndex === WILD
-    ? `hsl(${(x * 40 + y * 25) % 360}, 75%, ${theme === 'light' ? 50 : 65}%)`
-    : (theme === 'light' ? LIGHT_COLORS : COLORS)[colorIndex];
-}
-
 function drawIcon(context, x, y, size, type) {
   context.font = `${Math.floor(size * 0.55)}px sans-serif`;
   context.textAlign = 'center';
@@ -675,20 +668,123 @@ function drawIcon(context, x, y, size, type) {
   context.fillText(POWERS[type].icon, x * size + size / 2, y * size + size / 2 + 1);
 }
 
+// ===== Skins =====
+// Cada skin define una paleta opcional (por tema) y una función de dibujo.
+function skinRoundRect(context, x, y, w, h, r) {
+  context.beginPath();
+  context.moveTo(x + r, y);
+  context.arcTo(x + w, y, x + w, y + h, r);
+  context.arcTo(x + w, y + h, x, y + h, r);
+  context.arcTo(x, y + h, x, y, r);
+  context.arcTo(x, y, x + w, y, r);
+  context.closePath();
+}
+
+const SKINS = {
+  retro: {
+    label: 'Retro',
+    colors: null, // usa COLORS / LIGHT_COLORS
+    draw(context, px, py, s, color) {
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, s - 2, s - 2);
+      context.fillStyle = highlightColor;
+      context.fillRect(px + 1, py + 1, s - 2, 4);
+    },
+  },
+  neon: {
+    label: 'Neon',
+    colors: [null, '#00f0ff', '#fff200', '#d500f9', '#39ff14', '#ff1744', '#2979ff', '#ff9100', '#ff4fd8'],
+    gridColor: '#15152b',
+    draw(context, px, py, s, color) {
+      context.shadowColor = color;
+      context.shadowBlur = 12;
+      context.strokeStyle = color;
+      context.lineWidth = 2;
+      context.strokeRect(px + 3, py + 3, s - 6, s - 6);
+      context.shadowBlur = 0;
+      context.fillStyle = color;
+      context.globalAlpha *= 0.35;
+      context.fillRect(px + 4, py + 4, s - 8, s - 8);
+    },
+  },
+  pastel: {
+    label: 'Pastel',
+    colors: [null, '#a8e6ef', '#fff1b8', '#d9b8f0', '#b9e8c2', '#f7b8bd', '#b3d4fb', '#fbd3a6', '#f9c6dc'],
+    draw(context, px, py, s, color) {
+      context.fillStyle = color;
+      skinRoundRect(context, px + 2, py + 2, s - 4, s - 4, s * 0.28);
+      context.fill();
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      skinRoundRect(context, px + 5, py + 5, s - 10, 5, 2.5);
+      context.fill();
+    },
+  },
+  pixel: {
+    label: 'Pixel art',
+    colors: null,
+    draw(context, px, py, s, color) {
+      const u = Math.max(2, Math.floor(s / 6));
+      context.fillStyle = color;
+      context.fillRect(px + 1, py + 1, s - 2, s - 2);
+      // textura: tablero de ajedrez de píxeles claros y oscuros
+      for (let i = 0; i < 5; i++) {
+        for (let j = 0; j < 5; j++) {
+          const ox = px + 1 + i * u, oy = py + 1 + j * u;
+          if (ox + u > px + s - 1 || oy + u > py + s - 1) continue;
+          if ((i + j) % 2 === 0) {
+            context.fillStyle = 'rgba(255,255,255,0.18)';
+            context.fillRect(ox, oy, u, u);
+          }
+        }
+      }
+      // bordes duros
+      context.fillStyle = 'rgba(0,0,0,0.35)';
+      context.fillRect(px + 1, py + s - 1 - u, s - 2, u);
+      context.fillRect(px + s - 1 - u, py + 1, u, s - 2);
+      context.fillStyle = 'rgba(255,255,255,0.45)';
+      context.fillRect(px + 1, py + 1, s - 2, u / 2 | 0 || 1);
+      context.fillRect(px + 1, py + 1, u / 2 | 0 || 1, s - 2);
+    },
+  },
+};
+
+const SKIN_KEY = 'tetris-skin';
+let skin = 'retro';
+const skinSelect = document.getElementById('skin-select');
+
+function blockColor(colorIndex, x = 0, y = 0) {
+  if (colorIndex === GARBAGE) return theme === 'light' ? '#607d8b' : '#78909c';
+  if (colorIndex === WILD)
+    return `hsl(${(x * 40 + y * 25) % 360}, 75%, ${theme === 'light' ? 50 : 65}%)`;
+  const base = theme === 'light' ? LIGHT_COLORS : COLORS;
+  const palette = SKINS[skin].colors;
+  // las paletas de skin solo cubren las piezas clásicas: el resto usa la base
+  return (palette && palette[colorIndex]) || base[colorIndex];
+}
+
+function currentGridColor() {
+  return SKINS[skin].gridColor || gridColor;
+}
+
+function applySkin(name) {
+  skin = Object.prototype.hasOwnProperty.call(SKINS, name) ? name : 'retro';
+  document.documentElement.dataset.skin = skin;
+  if (skinSelect) skinSelect.value = skin;
+  // Redibujar (necesario si el juego está en pausa o terminado)
+  if (current) draw();
+  if (next) drawNext();
+}
+
 function drawBlock(context, x, y, colorIndex, size, alpha) {
   if (!colorIndex) return;
-  const color = blockColor(colorIndex, x, y);
+  context.save();
   context.globalAlpha = alpha ?? 1;
-  context.fillStyle = color;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
-  // highlight
-  context.fillStyle = highlightColor;
-  context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
-  context.globalAlpha = 1;
+  SKINS[skin].draw(context, x * size, y * size, size, blockColor(colorIndex, x, y));
+  context.restore(); // restaura alpha, shadowBlur y shadowColor
 }
 
 function drawGrid() {
-  ctx.strokeStyle = gridColor;
+  ctx.strokeStyle = currentGridColor();
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -875,6 +971,16 @@ soundBtn.addEventListener('click', () => {
   soundBtn.blur();
 });
 setMuted(muted);
+
+skinSelect.addEventListener('change', () => {
+  try { localStorage.setItem(SKIN_KEY, skinSelect.value); } catch (e) {}
+  applySkin(skinSelect.value);
+  skinSelect.blur(); // evita que las flechas/Espacio cambien la skin
+});
+
+let savedSkin = 'retro';
+try { savedSkin = localStorage.getItem(SKIN_KEY) || 'retro'; } catch (e) {}
+applySkin(savedSkin);
 
 themeBtn.addEventListener('click', () => {
   const t = theme === 'light' ? 'dark' : 'light';
