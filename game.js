@@ -125,6 +125,98 @@ function applyTheme(t) {
   if (next) drawNext();
 }
 
+// ---- Records (localStorage) ----
+const RECORDS_KEY = 'tetris-records';
+const MAX_RECORDS = 5;
+const gameRecordsEl = document.getElementById('game-records');
+const nameForm = document.getElementById('name-form');
+const nameInput = document.getElementById('name-input');
+let records = loadRecords();
+let pendingRecord = null; // { score, lines } esperando nombre
+let highlightRecord = null; // objeto del top a resaltar
+let maxComboThisGame = 0;
+
+function loadRecords() {
+  const empty = { top: [], bestCombo: 0, maxLines: 0 };
+  try {
+    const r = JSON.parse(localStorage.getItem(RECORDS_KEY));
+    if (!r || !Array.isArray(r.top)) return empty;
+    return {
+      top: r.top.filter(t => t && Number.isFinite(t.score))
+        .map(t => ({ ...t, name: String(t.name ?? 'Jugador').slice(0, 12) }))
+        .sort((a, b) => b.score - a.score).slice(0, MAX_RECORDS),
+      bestCombo: Number(r.bestCombo) || 0,
+      maxLines: Number(r.maxLines) || 0,
+    };
+  } catch (e) { return empty; }
+}
+
+function saveRecords() {
+  try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch (e) {}
+}
+
+function qualifiesForTop(s) {
+  return s > 0 && (records.top.length < MAX_RECORDS || s > records.top[records.top.length - 1].score);
+}
+
+function renderRecordsInto(listEl, statsEl) {
+  listEl.textContent = '';
+  if (!records.top.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'Sin records todavía';
+    listEl.appendChild(li);
+  }
+  records.top.forEach(t => {
+    const li = document.createElement('li');
+    if (t === highlightRecord) li.className = 'highlight';
+    const n = document.createElement('span');
+    n.className = 'rec-name';
+    n.textContent = t.name;
+    const s = document.createElement('span');
+    s.className = 'rec-score';
+    s.textContent = t.score.toLocaleString();
+    li.append(n, s);
+    listEl.appendChild(li);
+  });
+  statsEl.textContent = `Mejor combo: ${records.bestCombo} · Líneas máx: ${records.maxLines}`;
+}
+
+function renderRecords() {
+  renderRecordsInto(document.getElementById('records-list'), document.getElementById('records-stats'));
+  renderRecordsInto(document.getElementById('overlay-records-list'), document.getElementById('overlay-records-stats'));
+}
+
+function recordGameEnd() {
+  records.bestCombo = Math.max(records.bestCombo, maxComboThisGame);
+  records.maxLines = Math.max(records.maxLines, lines);
+  saveRecords();
+  highlightRecord = null;
+  pendingRecord = qualifiesForTop(score) ? { score, lines } : null;
+  gameRecordsEl.classList.remove('hidden');
+  nameForm.classList.toggle('hidden', !pendingRecord);
+  renderRecords();
+  if (pendingRecord) { nameInput.value = ''; setTimeout(() => nameInput.focus(), 150); }
+}
+
+function submitRecordName() {
+  if (!pendingRecord) return;
+  const entry = {
+    name: nameInput.value.trim().slice(0, 12) || 'Jugador',
+    score: pendingRecord.score,
+    lines: pendingRecord.lines,
+    date: new Date().toISOString(),
+  };
+  records.top.push(entry);
+  records.top.sort((a, b) => b.score - a.score);
+  records.top = records.top.slice(0, MAX_RECORDS);
+  highlightRecord = entry;
+  pendingRecord = null;
+  saveRecords();
+  nameForm.classList.add('hidden');
+  renderRecords();
+}
+
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 let heldPower, freezeLeft, paintLeft;
 let combo = 0, b2b = false, lastRotate = false;
@@ -198,6 +290,7 @@ function finishChallenge(won) {
   updateChallengeHUD();
   draw();
   overlay.classList.remove('hidden');
+  recordGameEnd();
 }
 
 function checkChallenge() {
@@ -229,6 +322,9 @@ function buildMenu() {
 }
 
 function showMenu() {
+  if (pendingRecord) submitRecordName();
+  highlightRecord = null;
+  renderRecords();
   inMenu = true;
   cancelAnimationFrame(animId);
   overlay.classList.add('hidden');
@@ -498,6 +594,7 @@ function clearLines(tspin = false) {
     }
     // combo: líneas en turnos consecutivos
     combo++;
+    maxComboThisGame = Math.max(maxComboThisGame, combo);
     const mult = Math.min(COMBO_MAX_MULT, combo);
     if (mult > 1) {
       pts *= mult;
@@ -851,6 +948,7 @@ function endGame() {
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  recordGameEnd();
 }
 
 function togglePause() {
@@ -895,6 +993,7 @@ function loop(ts) {
 }
 
 function init(id) {
+  if (pendingRecord) submitRecordName(); // no perder un record sin guardar
   if (typeof id === 'string') challengeId = id;
   ch = CHALLENGES[challengeId];
   elapsed = 0;
@@ -916,6 +1015,11 @@ function init(id) {
   dropAccum = 0;
   heldPower = null;
   combo = 0;
+  maxComboThisGame = 0;
+  pendingRecord = null;
+  highlightRecord = null;
+  gameRecordsEl.classList.add('hidden');
+  nameForm.classList.add('hidden');
   b2b = false;
   lastRotate = false;
   popups = []; particles = []; flashes = []; shakeLeft = 0;
@@ -933,6 +1037,8 @@ function init(id) {
 }
 
 document.addEventListener('keydown', e => {
+  // No interferir mientras se escribe en un campo de texto
+  if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.code === 'KeyM') { setMuted(!muted); return; }
   if (inMenu) return;
   if (e.code === 'Escape') { showMenu(); return; }
@@ -962,6 +1068,22 @@ document.addEventListener('keydown', e => {
   }
   updateHUD();
 });
+
+nameForm.addEventListener('submit', e => { e.preventDefault(); submitRecordName(); });
+
+document.querySelectorAll('.reset-records-btn').forEach(btn => btn.addEventListener('click', e => {
+  e.currentTarget.blur();
+  const ok = confirm('¿Borrar todos los records?');
+  lastTime = performance.now(); // evita un salto de gravedad tras el diálogo
+  dropAccum = 0;
+  if (!ok) return;
+  records = { top: [], bestCombo: 0, maxLines: 0 };
+  highlightRecord = null;
+  saveRecords();
+  renderRecords();
+}));
+
+renderRecords();
 
 restartBtn.addEventListener('click', () => { init(challengeId); restartBtn.blur(); });
 menuBtn.addEventListener('click', () => { showMenu(); menuBtn.blur(); });
