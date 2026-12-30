@@ -476,3 +476,18 @@ kbd {
   gap: 4px;
   margin-top: 14px;
 }
+
+/* ---- Menú de pausa ---- */
+.pause-box { display: flex; flex-direction: column; gap: 10px; min-width: 220px; }
+.pause-box button, .pause-box select { width: 100%; }
+.pause-controls { list-style: none; margin: 0; padding: 0; text-align: left; }
+.pause-controls.hidden { display: none; }
+.start-level { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.pause-box .hint { font-size: 0.75rem; opacity: 0.7; margin: 0; }
+.pause-box > p:first-child { font-size: 28px; font-weight: 800; letter-spacing: 4px; margin: 0; color: var(--danger); }
+.pause-box button {
+  background: var(--accent); color: var(--accent-text); border: none; border-radius: 6px;
+  padding: 10px 28px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.pause-box button:hover { background: var(--accent-hover); }
+.pause-box select { background: var(--kbd-bg); color: var(--text); border: 1px solid var(--kbd-border); border-radius: 6px; padding: 6px; }

@@ -30,8 +30,7 @@
             <li><kbd>Space</kbd> caída</li>
             <li><kbd>C</kbd> power-up</li>
             <li><kbd>M</kbd> sonido</li>
-            <li><kbd>Esc</kbd> menú</li>
-            <li><kbd>P</kbd> pausa</li>
+            <li><kbd>P</kbd>/<kbd>Esc</kbd> pausa</li>
           </ul>
         </div>
       </aside>
@@ -87,6 +86,29 @@
           <div class="records-stats" id="records-stats"></div>
           <button class="reset-records-btn" id="reset-records-btn" type="button">Resetear records</button>
         </div>
+      </div>
+    </div>
+
+    <div id="pause-menu" class="overlay hidden" role="dialog" aria-label="Menú de pausa">
+      <div class="overlay-box pause-box">
+        <p>PAUSA</p>
+        <button id="resume-btn" type="button">Reanudar</button>
+        <button id="pause-restart-btn" type="button">Reiniciar</button>
+        <button id="controls-btn" type="button">Ver controles</button>
+        <ul id="pause-controls" class="pause-controls hidden">
+          <li><kbd>←</kbd><kbd>→</kbd> mover</li>
+          <li><kbd>↑</kbd>/<kbd>X</kbd> rotar</li>
+          <li><kbd>↓</kbd> bajar</li>
+          <li><kbd>Space</kbd> caída</li>
+          <li><kbd>C</kbd> power-up</li>
+          <li><kbd>M</kbd> sonido</li>
+          <li><kbd>P</kbd>/<kbd>Esc</kbd> pausa</li>
+        </ul>
+        <label class="start-level">Nivel inicial
+          <select id="start-level"></select>
+        </label>
+        <p class="hint">Se aplica al reiniciar, solo en Juego libre</p>
+        <button id="pause-modes-btn" type="button">Cambiar de modo</button>
       </div>
     </div>
 

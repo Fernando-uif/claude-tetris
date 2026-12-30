@@ -103,6 +103,14 @@ const soundBtn = document.getElementById('sound-btn');
 const menuEl = document.getElementById('menu');
 const menuList = document.getElementById('menu-list');
 const menuBtn = document.getElementById('menu-btn');
+const pauseMenu = document.getElementById('pause-menu');
+const resumeBtn = document.getElementById('resume-btn');
+const pauseRestartBtn = document.getElementById('pause-restart-btn');
+const pauseModesBtn = document.getElementById('pause-modes-btn');
+const controlsBtn = document.getElementById('controls-btn');
+const pauseControls = document.getElementById('pause-controls');
+const startLevelSel = document.getElementById('start-level');
+let startLevel = 1; // nivel inicial elegido para la próxima partida (solo Juego libre)
 const gameContainer = document.querySelector('.game-container');
 const challengeNameEl = document.getElementById('challenge-name');
 const challengeInfoEl = document.getElementById('challenge-info');
@@ -322,6 +330,8 @@ function buildMenu() {
 }
 
 function showMenu() {
+  paused = false;
+  pauseMenu.classList.add('hidden');
   if (pendingRecord) submitRecordName();
   highlightRecord = null;
   renderRecords();
@@ -955,13 +965,18 @@ function togglePause() {
   if (gameOver) return;
   paused = !paused;
   if (!paused) {
+    pauseMenu.classList.add('hidden');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     lastTime = performance.now();
-    loop(lastTime);
+    dropAccum = 0;
+    cancelAnimationFrame(animId);
+    animId = requestAnimationFrame(loop);
   } else {
     cancelAnimationFrame(animId);
-    overlayTitle.textContent = 'PAUSA';
-    overlayScore.textContent = '';
-    overlay.classList.remove('hidden');
+    pauseControls.classList.add('hidden');
+    startLevelSel.value = String(startLevel);
+    pauseMenu.classList.remove('hidden');
+    resumeBtn.focus();
   }
 }
 
@@ -1008,10 +1023,11 @@ function init(id) {
   if (ch.garbageRows) addGarbage(ch.garbageRows);
   score = 0;
   lines = 0;
-  level = 1;
+  level = challengeId === 'free' ? startLevel : 1;
+  lines = (level - 1) * 10; // coherente con level = floor(lines/10)+1
   paused = false;
   gameOver = false;
-  dropInterval = 1000;
+  dropInterval = Math.max(100, 1000 - (level - 1) * 90);
   dropAccum = 0;
   heldPower = null;
   combo = 0;
@@ -1032,6 +1048,8 @@ function init(id) {
   updatePowerHUD();
   updateChallengeHUD();
   overlay.classList.add('hidden');
+  pauseMenu.classList.add('hidden');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   cancelAnimationFrame(animId);
   animId = requestAnimationFrame(loop);
 }
@@ -1041,8 +1059,11 @@ document.addEventListener('keydown', e => {
   if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
   if (e.code === 'KeyM') { setMuted(!muted); return; }
   if (inMenu) return;
-  if (e.code === 'Escape') { showMenu(); return; }
-  if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'Escape' || e.code === 'KeyP') {
+    e.preventDefault();
+    togglePause();
+    return;
+  }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -1084,6 +1105,16 @@ document.querySelectorAll('.reset-records-btn').forEach(btn => btn.addEventListe
 }));
 
 renderRecords();
+
+resumeBtn.addEventListener('click', togglePause);
+pauseRestartBtn.addEventListener('click', () => init(challengeId));
+pauseModesBtn.addEventListener('click', showMenu);
+controlsBtn.addEventListener('click', () => pauseControls.classList.toggle('hidden'));
+for (let i = 1; i <= 10; i++) startLevelSel.add(new Option(String(i), String(i)));
+startLevelSel.addEventListener('change', () => {
+  startLevel = Math.min(10, Math.max(1, parseInt(startLevelSel.value, 10) || 1));
+  startLevelSel.blur();
+});
 
 restartBtn.addEventListener('click', () => { init(challengeId); restartBtn.blur(); });
 menuBtn.addEventListener('click', () => { showMenu(); menuBtn.blur(); });
